@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Accesorios por celular</title>
+<style>
+:root{--bg:#f2f4fb;--tx:#101426;--card:#fff;--ln:#e3e7f2;--ac:#4f46e5;--ac2:#7c3aed;--mu:#667090;--sombra:0 6px 20px rgba(30,35,90,.08)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1020;--tx:#eef0fb;--card:#171b30;--ln:#2a3050;--ac:#6d65f5;--ac2:#9b5cf6;--mu:#9aa3c7;--sombra:0 6px 20px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}
+/* el desplazamiento nunca se bloquea, aunque el buscador de fotos lo intente */
+html,body,body.gsc-overflow-hidden{height:auto!important;min-height:100%;overflow-x:hidden!important;overflow-y:auto!important;position:static!important;touch-action:auto!important}
+html{overflow-x:visible!important}body,body.gsc-overflow-hidden{overflow:visible!important}
+.gsc-modal-background-image,.gsc-modal-background-image-visible{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+[hidden]{display:none!important}
+header{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;padding:calc(22px + env(safe-area-inset-top)) 20px 52px;border-radius:0 0 28px 28px}
+header div{max-width:560px;margin:auto}header span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.85;font-weight:700}
+h1{font-size:26px;line-height:1.15;margin:6px 0 4px}header p{margin:0;opacity:.9;font-size:14px}
+main{max-width:560px;margin:-34px auto 0;padding:0 14px calc(28px + env(safe-area-inset-bottom))}
+.tarjeta{background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:16px;box-shadow:var(--sombra)}
+label{display:block;font-weight:700;font-size:13px;margin:12px 0 6px;color:var(--mu)}.tarjeta>label:first-child{margin-top:0}
+input[type=search],select{width:100%;min-height:50px;font-size:16px;padding:10px 14px;border:1.5px solid var(--ln);border-radius:14px;background:var(--bg);color:var(--tx)}
+input:focus,select:focus{outline:3px solid var(--ac);outline-offset:1px}
+#ficha{margin:16px 4px 8px;color:var(--mu);font-size:14px;font-weight:600}#ficha:empty{display:none}
+#buscarAcc{background:var(--card);margin-top:10px}
+ul{list-style:none;padding:0;margin:8px 0}
+li{background:var(--card);border:1px solid var(--ln);border-radius:16px;margin:8px 0;box-shadow:var(--sombra)}
+li label{display:flex;gap:12px;align-items:center;margin:0;padding:14px;font-weight:400;font-size:16px;color:var(--tx)}
+li:has(input:checked){border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+#coinc li{box-shadow:none;background:var(--bg)}.r{padding:12px 14px;cursor:pointer}.r small{display:block}
+li b{display:block}li small{color:var(--mu)}
+input[type=checkbox]{flex:none;width:24px;height:24px;margin:0;accent-color:var(--ac)}
+button,#fotos a{min-height:52px;width:100%;border:0;border-radius:16px;font:700 16px system-ui,-apple-system,sans-serif;cursor:pointer}
+#fotos{display:flex;gap:8px;margin:8px 0}
+#fotos a{flex:1;display:flex;align-items:center;justify-content:center;background:var(--card);border:1.5px solid var(--ln);color:var(--ac);text-decoration:none;font-size:14px}
+#imagenes{background:#fff;border-radius:20px;overflow:hidden;margin:8px 0;box-shadow:var(--sombra)}
+#imagenes img{cursor:pointer}
+#elegida{text-align:center;margin:8px 0;padding:12px}
+#elegida img{max-width:100%;max-height:300px;min-width:140px;object-fit:contain;background:#fff;border-radius:14px;padding:6px}
+#cambiar,#compartir,#copiar{background:var(--card);color:var(--ac);border:1.5px solid var(--ln);margin-top:8px}
+#enviar{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:5;margin-top:8px;background:#0f7a43;color:#fff;box-shadow:0 8px 22px rgba(15,122,67,.4)}
+#sinNet,#sinAcc{color:var(--mu);font-size:14px;margin:8px 4px}
+@media(min-width:700px){header{padding-top:40px}h1{font-size:32px}}
+</style></head><body>
+<header><div><span>Accesorios móviles</span><h1>Todo para tu celular</h1><p>Busca tu modelo, elige y pide por WhatsApp.</p></div></header>
+<main>
+<section class="tarjeta">
+<label for="buscar">Buscar modelo</label>
+<input id="buscar" type="search" placeholder="Ej. a54, iphone 11, redmi note" autocomplete="off">
+<ul id="coinc"></ul>
+<label for="marca">o elige la marca</label><select id="marca"></select>
+<label for="modelo">Modelo</label><select id="modelo" disabled></select>
+</section>
+<div id="ficha"></div>
+<div id="sinNet" hidden>No hay internet para visualizar imágenes.</div>
+<div id="elegida" class="tarjeta" hidden><img id="imgSel" alt="Foto elegida del teléfono"><button id="cambiar" type="button">Cambiar imagen</button></div>
+<div id="imagenes" hidden></div>
+<div id="fotos" hidden><a id="fFrente" target="_blank" rel="noopener">Ver foto frontal</a><a id="fTras" target="_blank" rel="noopener">Ver foto trasera</a></div>
+<input id="buscarAcc" type="search" placeholder="Buscar accesorio: funda, mica, cable" autocomplete="off" hidden>
+<ul id="lista"></ul><div id="sinAcc" hidden>No hay accesorios con ese texto.</div>
+<button id="enviar" hidden>Enviar pedido por WhatsApp</button>
+<button id="compartir" hidden>Compartir con cliente</button>
+<button id="copiar" hidden>Copiar lista marcada</button>
+</main>
+<script>
+/* ===== FOTOS DENTRO DEL SISTEMA =====
+   Pega aquí, entre las comillas, el "ID del motor de búsqueda" de programmablesearchengine.google.com */
+var ID_BUSCADOR = "922eabdfa019e4685";
+/* Tu WhatsApp con clave de país, solo números (ejemplo México: 52 y tus 10 dígitos) */
+var MI_WHATSAPP = "524424003376";
+/* No editar: aquí se guarda lo seleccionado al compartir */
+var PEDIDO = null;
+</script>
+<script>
+var ORIGINAL = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+/* ===== BASE DE DATOS =====
+   Marca -> [ [año, "modelo,modelo,..."], ... ]  (orden: del más viejo al más nuevo)
+   Marcas al final del modelo:  *  = conector micro USB (tipo B)
+                                ^  = USB tipo C (para años en que lo normal era micro USB)
+                                ~  = pantalla curva
+                                -  = sin MagSafe (solo Apple)
+   Conector por defecto: micro USB hasta 2016 y USB tipo C desde 2017. En Apple: Lightning hasta 2022, USB-C desde 2023. */
+var PREFIJO = {Samsung:"Galaxy ", Apple:"iPhone "};
+var DB = {
+"Samsung":[
+[2012,"S3,Note 2"],
+[2013,"S4,S4 mini,Note 3"],
+[2014,"S5,S5 mini,Note 4,Note Edge~,Grand Prime,Core Prime"],
+[2015,"S6,S6 Edge~,S6 Edge+~,Note 5,A3,A5,A7,J1,J5,J7"],
+[2016,"S7,S7 Edge~,A3 (2016),A5 (2016),A7 (2016),J2 Prime,J5,J7 Prime"],
+[2017,"S8~,S8+~,Note 8~,A3 (2017),A5 (2017),A7 (2017),J7 Pro*"],
+[2018,"S9~,S9+~,Note 9~"],
+[2019,"A10*,A10s*,A20,A30,A50,A70,S10e,S10~,S10+~,Note 10~,Note 10+~"],
+[2020,"A11,A21s,A31,A51,A71,S20~,S20+~,S20 Ultra~,S20 FE,Note 20,Note 20 Ultra~"],
+[2021,"A12,A22,A32,A52,S21,S21+,S21 Ultra~,S21 FE"],
+[2022,"A13,A23,A33 5G,A53 5G,S22,S22+,S22 Ultra~"],
+[2023,"A14,A24,A34 5G,A54 5G,S23,S23+,S23 Ultra~,S23 FE"],
+[2024,"A15,A16,A25 5G,A35 5G,A55 5G,S24,S24+,S24 Ultra,S24 FE"],
+[2025,"A17,A26 5G,A36 5G,A56 5G,S25,S25+,S25 Ultra,S25 Edge,S25 FE"],
+[2026,"S26,S26+,S26 Ultra"]],
+"Motorola":[
+[2013,"Moto X,Moto G"],
+[2014,"Moto E,Moto G (2.ª gen),Moto X (2.ª gen)"],
+[2015,"Moto E (2.ª gen),Moto G (3.ª gen),Moto X Play,Moto X Style"],
+[2016,"Moto E3,Moto G4,Moto G4 Play,Moto G4 Plus,Moto Z^,Moto Z Play^"],
+[2017,"Moto C*,Moto E4*,Moto E4 Plus*,Moto G5*,Moto G5 Plus*,Moto G5S*,Moto Z2 Play"],
+[2019,"Moto G7 Power,Moto G7 Plus,Moto G8 Plus,Moto G8 Power,Motorola One Vision"],
+[2020,"Moto G9 Play,Moto G9 Plus,Moto G9 Power"],
+[2021,"Moto G10,Moto G20,Moto G30,Moto Edge 20~"],
+[2022,"Moto G22,Moto G31,Moto G41,Moto G42,Moto G52,Moto Edge 30~,Moto Edge 30 Neo~"],
+[2023,"Moto G13,Moto G14,Moto G23,Moto G53 5G,Moto G73 5G,Moto Edge 40~,Moto Edge 40 Neo~"],
+[2024,"Moto G04,Moto G24,Moto G34 5G,Moto G54 5G,Moto G84 5G,Moto G85 5G,Moto Edge 50 Fusion~,Moto Edge 50 Pro~,Moto Edge 50 Neo~"],
+[2025,"Moto G05,Moto G15,Moto G35 5G,Moto G45 5G,Moto G55 5G,Moto G56 5G,Moto G86 Power,Moto Edge 60 Fusion~,Moto Edge 60 Pro~,Moto Edge 60 Stylus~"],
+[2026,"Moto Edge 70~"]],
+"Xiaomi / Redmi / POCO":[
+[2018,"Redmi 6*,Redmi 6A*,Redmi Note 5*,Xiaomi Mi A2,Xiaomi Mi 8"],
+[2019,"Redmi 7A*,Redmi Note 7,Redmi Note 8,Redmi Note 8 Pro,Xiaomi Mi 9"],
+[2020,"Redmi 9,Redmi 9A*,Redmi 9C*,Redmi Note 9,Redmi Note 9 Pro,POCO X3 NFC,Xiaomi Mi 10T"],
+[2021,"Redmi 9T,Redmi Note 10,Redmi Note 10 Pro,POCO X3 Pro,POCO F3,Xiaomi 11T"],
+[2022,"Redmi 10,Redmi 10C,Redmi Note 11,Redmi Note 11 Pro,POCO M5,POCO X4 Pro 5G,Xiaomi 12T"],
+[2023,"Redmi 12,Redmi 12C,Redmi Note 12,Redmi Note 12 Pro,POCO X5,POCO X5 Pro,POCO F5,Xiaomi 13T"],
+[2024,"Redmi 13,Redmi 13C,Redmi A3,Redmi Note 13,Redmi Note 13 Pro,POCO X6,POCO X6 Pro,POCO F6,Xiaomi 14T"],
+[2025,"Redmi 14C,Redmi A5,Redmi Note 14,Redmi Note 14 Pro~,POCO X7,POCO X7 Pro,POCO F7,Xiaomi 15T"],
+[2026,"Redmi Note 15 Pro~"]],
+"Apple":[
+[2012,"5"],
+[2013,"5c,5s"],
+[2014,"6,6 Plus"],
+[2015,"6s,6s Plus"],
+[2016,"SE (1.ª gen),7,7 Plus"],
+[2017,"8,8 Plus,X"],
+[2018,"XR-,XS-,XS Max-"],
+[2019,"11-,11 Pro-,11 Pro Max-"],
+[2020,"SE (2.ª gen)-,12 mini,12,12 Pro,12 Pro Max"],
+[2021,"13 mini,13,13 Pro,13 Pro Max"],
+[2022,"SE (3.ª gen)-,14,14 Plus,14 Pro,14 Pro Max"],
+[2023,"15,15 Plus,15 Pro,15 Pro Max"],
+[2024,"16,16 Plus,16 Pro,16 Pro Max"],
+[2025,"16e-,Air,17,17 Pro,17 Pro Max"]],
+"Huawei":[
+[2015,"P8 lite"],
+[2016,"P9^,P9 lite,Y5 II,Y6 II"],
+[2017,"P10,P10 lite,Mate 10 Lite"],
+[2018,"P20 Lite"],
+[2019,"P30,P30 Lite,Y9 Prime 2019,Y6 2019*"],
+[2020,"P40 Lite"]],
+"Honor":[
+[2022,"Honor X6,Honor X7,Honor X8"],
+[2023,"Honor X9a~,Honor 90~"],
+[2024,"Honor X6a,Honor Magic6 Lite~"]],
+"Oppo":[
+[2021,"Oppo A54"],
+[2022,"Oppo A57"],
+[2023,"Oppo A38,Oppo A58,Oppo A78,Oppo Reno 8T,Oppo Reno 10~"],
+[2024,"Oppo A3,Oppo A60,Oppo Reno 11~,Oppo Reno 12~"],
+[2025,"Oppo A5,Oppo Reno 13~"]],
+"Vivo":[
+[2022,"Vivo Y22"],
+[2023,"Vivo Y27,Vivo Y36,Vivo V29~"],
+[2024,"Vivo Y17s,Vivo Y28,Vivo V30~,Vivo V40~"],
+[2025,"Vivo V50~"]],
+"ZTE":[
+[2021,"ZTE Blade A51"],
+[2022,"ZTE Blade A52,ZTE Blade V40 Vita"],
+[2023,"ZTE Blade A54,ZTE Blade V50 Vita,ZTE Blade V50 Design"],
+[2024,"ZTE Blade A55,ZTE Blade V60 Design"]],
+"LG":[
+[2012,"LG Optimus L5,LG Optimus L7,LG Optimus G"],
+[2013,"LG G2,LG G Pro,LG Optimus L7 II"],
+[2014,"LG G3,LG L70,LG L90,LG G Flex~"],
+[2015,"LG G4,LG Magna,LG Leon,LG Spirit"],
+[2016,"LG G5^,LG V20^,LG K8,LG K10,LG X Power,LG Stylus 2"],
+[2017,"LG G6,LG Q6,LG V30~"],
+[2018,"LG G7 ThinQ,LG Q7,LG V40 ThinQ"],
+[2019,"LG G8 ThinQ,LG Q60,LG V50 ThinQ"],
+[2020,"LG K22*,LG K42,LG Velvet~"]],
+"Nokia / Lumia":[
+[2012,"Nokia Lumia 710,Nokia Lumia 800"],
+[2013,"Nokia Lumia 520,Nokia Lumia 625,Nokia Lumia 920,Nokia Lumia 1020,Nokia Lumia 1520"],
+[2014,"Nokia Lumia 530,Nokia Lumia 630,Nokia Lumia 635,Nokia Lumia 730,Nokia Lumia 830,Nokia Lumia 930"],
+[2015,"Lumia 435,Lumia 535,Lumia 640,Lumia 640 XL,Lumia 735,Lumia 950^"],
+[2016,"Lumia 550,Lumia 650"],
+[2017,"Nokia 3*,Nokia 6"],
+[2018,"Nokia 6.1"],
+[2019,"Nokia 7.2"]],
+"Alcatel":[
+[2015,"Alcatel Pixi 3,Alcatel Idol 3"],
+[2016,"Alcatel Pixi 4,Alcatel Idol 4^"],
+[2017,"Alcatel U5*"],
+[2018,"Alcatel 1X*"],
+[2019,"Alcatel 1S*,Alcatel 3L*"],
+[2020,"Alcatel 1B*,Alcatel 1V*"]],
+"Sony":[
+[2013,"Sony Xperia Z,Sony Xperia Z1,Sony Xperia SP"],
+[2014,"Sony Xperia Z2,Sony Xperia Z3,Sony Xperia M2,Sony Xperia E3"],
+[2015,"Sony Xperia Z5,Sony Xperia M4 Aqua,Sony Xperia C4"],
+[2016,"Sony Xperia XA,Sony Xperia XA Ultra,Sony Xperia X^,Sony Xperia X Performance^,Sony Xperia XZ^"],
+[2017,"Sony Xperia L1*,Sony Xperia XA1,Sony Xperia XA1 Ultra,Sony Xperia XZ Premium,Sony Xperia XZ1"],
+[2018,"Sony Xperia XA2,Sony Xperia XZ2,Sony Xperia XZ3~"],
+[2019,"Sony Xperia 1,Sony Xperia 5,Sony Xperia 10,Sony Xperia 10 Plus"],
+[2020,"Sony Xperia 1 II,Sony Xperia 5 II,Sony Xperia 10 II"],
+[2021,"Sony Xperia 1 III,Sony Xperia 10 III"],
+[2022,"Sony Xperia 1 IV,Sony Xperia 5 IV,Sony Xperia 10 IV"],
+[2023,"Sony Xperia 1 V,Sony Xperia 10 V"],
+[2024,"Sony Xperia 1 VI,Sony Xperia 10 VI"]],
+"Lanix":[
+[2014,"Lanix Ilium S106,Lanix Ilium S120"],
+[2015,"Lanix Ilium S220,Lanix Ilium S300"],
+[2016,"Lanix Ilium L1120"],
+[2017,"Lanix Ilium X710"]]
+};
+
+/* ===== Convierte la base a objetos: CATALOGO[marca] = [{nombre,anio,conector,curva,magsafe}] ===== */
+var CONECTOR = {C:"USB tipo C", M:"micro USB (tipo B)", L:"Lightning"};
+var CATALOGO = {};
+Object.keys(DB).forEach(function(marca){
+  CATALOGO[marca] = [];
+  DB[marca].forEach(function(g){
+    g[1].split(",").forEach(function(raw){
+      var m = raw, curva = false, micro = false, usbc = false, sinMag = false, f;
+      while((f = m.slice(-1)) === "*" || f === "~" || f === "-" || f === "^"){
+        if(f === "^") usbc = true; if(f === "*") micro = true; if(f === "~") curva = true; if(f === "-") sinMag = true;
+        m = m.slice(0,-1);
+      }
+      var con = usbc ? "C" : micro ? "M" : marca === "Apple" ? (g[0] <= 2022 ? "L" : "C") : (g[0] <= 2016 ? "M" : "C");
+      CATALOGO[marca].push({
+        nombre: (PREFIJO[marca] || "") + m, anio: g[0], conector: con, curva: curva,
+        magsafe: marca === "Apple" && g[0] >= 2020 && !sinMag
+      });
+    });
+  });
+});
+
+/* ===== Accesorios según el modelo ===== */
+function accesorios(t){
+  var c = CONECTOR[t.conector], L = [];
+  L.push(["Funda","Transparente, antigolpes o uso rudo para " + t.nombre]);
+  L.push(t.curva
+    ? ["Mica 3D / UV para pantalla curva","Cubre hasta los bordes curvos","vidrio protector pantalla uv"]
+    : ["Mica de cristal templado","Mica normal para pantalla plana","vidrio protector pantalla"]);
+  if(!t.curva) L.push(["Mica de privacidad","Oscurece la pantalla desde los lados"]);
+  L.push(["Hidrogel","Película flexible" + (t.curva ? " (la mejor opción en pantalla curva)" : ""), "film pelicula protector pantalla"]);
+  L.push(["Protector de cámara","Cubre los lentes traseros"]);
+  L.push(["Cargador de pared","Con salida " + c, "corriente enchufe adaptador"]);
+  L.push(["Cable " + c, t.conector === "L" ? "USB-A o USB-C a Lightning" : "Para carga y datos", "usb carga datos"]);
+  L.push(["Cargador de auto","Con salida " + c]);
+  L.push(["Power bank","Con cable " + c]);
+  L.push(["Audífonos","Bluetooth o con conector " + c, "manos libres auriculares"]);
+  if(t.magsafe) L.push(["MagSafe","Funda, cargador inalámbrico o soporte MagSafe"]);
+  return L;
+}
+
+/* ===== Pantalla ===== */
+var $ = function(i){ return document.getElementById(i); };
+var selMarca = $("marca"), selModelo = $("modelo");
+selMarca.innerHTML = '<option value="">Elige la marca</option>' +
+  Object.keys(CATALOGO).map(function(m){ return '<option>' + m + '</option>'; }).join("");
+
+/* ===== Fotos: abre Google Imágenes con el modelo ya escrito ===== */
+function urlFoto(marca, nombre, lado){
+  var pre = (marca === "Samsung" || marca === "Huawei") ? marca + " " : "";
+  return "https://www.google.com/search?udm=2&q=" + encodeURIComponent(pre + nombre + " " + lado);
+}
+var consulta = "", estadoCse = 0; /* 0 sin cargar, 1 cargando, 2 listo */
+function mostrarImagenes(){
+  var el = google.search.cse.element.getElement("fotos");
+  if(!el){
+    google.search.cse.element.render({div:"imagenes", tag:"searchresults-only", gname:"fotos",
+      attributes:{enableImageSearch:true, defaultToImageSearch:true, disableWebSearch:true}});
+    el = google.search.cse.element.getElement("fotos");
+  }
+  if(consulta) el.execute(consulta);
+}
+function cargarBuscador(){
+  if(estadoCse === 2) return mostrarImagenes();
+  if(estadoCse === 1) return;
+  estadoCse = 1;
+  window.__gcse = {parsetags:"explicit", initializationCallback:function(){
+    estadoCse = 2;
+    if(document.readyState === "complete") mostrarImagenes(); else window.addEventListener("load", mostrarImagenes);
+  }};
+  var sc = document.createElement("script");
+  sc.src = "https://cse.google.com/cse.js?cx=" + encodeURIComponent(ID_BUSCADOR);
+  sc.onerror = function(){ estadoCse = 0; sc.remove(); $("imagenes").hidden = true; $("sinNet").hidden = !consulta; };
+  document.head.appendChild(sc);
+}
+var fotos = {};
+try{ fotos = JSON.parse(localStorage.getItem("fotosElegidas")) || {}; }catch(e){}
+function actual(){ return CATALOGO[selMarca.value][+selModelo.value]; }
+function clave(){ var t = actual(); return selMarca.value + "|" + t.nombre + "|" + t.anio; }
+function guardarFoto(url){
+  if(url) fotos[clave()] = url; else delete fotos[clave()];
+  try{ localStorage.setItem("fotosElegidas", JSON.stringify(fotos)); }catch(e){}
+}
+function verRed(){
+  var hay = selModelo.value !== "" && !selModelo.disabled, off = navigator.onLine === false;
+  $("fotos").hidden = !hay || off; $("sinNet").hidden = !hay || !off;
+  $("imagenes").hidden = !hay || off || !ID_BUSCADOR;
+  consulta = "";
+  var elegida = hay ? fotos[clave()] : "";
+  $("elegida").hidden = !elegida;
+  if(elegida){ $("imgSel").src = elegida; $("imagenes").hidden = true; $("sinNet").hidden = true; return; }
+  if(hay && !off && ID_BUSCADOR){
+    var t = CATALOGO[selMarca.value][+selModelo.value];
+    consulta = (selMarca.value === "Samsung" || selMarca.value === "Huawei" ? selMarca.value + " " : "") + t.nombre;
+    cargarBuscador();
+  }
+}
+window.addEventListener("online", verRed); window.addEventListener("offline", verRed);
+function limpiar(){ $("elegida").hidden = true; $("enviar").hidden = true; $("compartir").hidden = true; consulta = ""; $("imagenes").hidden = true; $("sinNet").hidden = true; $("fotos").hidden = true; $("ficha").textContent = ""; $("lista").innerHTML = ""; $("copiar").hidden = true; $("buscarAcc").hidden = true; $("buscarAcc").value = ""; $("sinAcc").hidden = true; }
+selMarca.onchange = function(){
+  limpiar();
+  var m = selMarca.value;
+  if(!m){ selModelo.disabled = true; selModelo.innerHTML = ""; return; }
+  var html = '<option value="">Elige el modelo</option>', anio = 0;
+  CATALOGO[m].forEach(function(t, i){
+    if(t.anio !== anio){ if(anio) html += "</optgroup>"; html += '<optgroup label="' + t.anio + '">'; anio = t.anio; }
+    html += '<option value="' + i + '">' + t.nombre + '</option>';
+  });
+  selModelo.innerHTML = html + "</optgroup>"; selModelo.disabled = false;
+};
+selModelo.onchange = function(){
+  limpiar();
+  if(selModelo.value === "") return;
+  var t = CATALOGO[selMarca.value][+selModelo.value];
+  $("ficha").textContent = t.anio + " · Conector " + CONECTOR[t.conector] + " · Pantalla " + (t.curva ? "curva" : "plana");
+  $("fFrente").href = urlFoto(selMarca.value, t.nombre, "vista frontal");
+  $("fTras").href = urlFoto(selMarca.value, t.nombre, "parte trasera");
+  verRed();
+  $("lista").innerHTML = accesorios(t).map(function(a){
+    return '<li data-k="' + a[0] + ' ' + a[1] + ' ' + (a[2] || "") + '"><label><input type="checkbox" data-t="' + a[0] + '"><span><b>' + a[0] + '</b><small>' + a[1] + '</small></span></label></li>';
+  }).join("");
+  $("copiar").hidden = false; $("enviar").hidden = false; $("compartir").hidden = false; $("buscarAcc").hidden = false; contar();
+};
+function norm(x){ return x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+var buscar = $("buscar"), coinc = $("coinc");
+buscar.oninput = function(){
+  var q = norm(buscar.value).split(/\s+/).filter(Boolean), r = [];
+  coinc.innerHTML = "";
+  if(!q.length) return;
+  Object.keys(CATALOGO).forEach(function(m){
+    CATALOGO[m].forEach(function(t, i){
+      var h = norm(m + " " + t.nombre);
+      if(q.every(function(w){ return h.indexOf(w) >= 0; })) r.push({m: m, i: i, t: t});
+    });
+  });
+  r.sort(function(a, b){ return b.t.anio - a.t.anio; });
+  var html = r.slice(0, 15).map(function(x){
+    return '<li class="r" tabindex="0" data-m="' + x.m + '" data-i="' + x.i + '"><b>' + x.t.nombre + '</b><small>' + x.m + ' · ' + x.t.anio + '</small></li>';
+  }).join("");
+  if(!r.length) html = '<li class="r"><small>Sin coincidencias. Prueba con menos letras.</small></li>';
+  if(r.length > 15) html += '<li class="r"><small>Hay ' + r.length + ' coincidencias. Escribe más para acotar.</small></li>';
+  coinc.innerHTML = html;
+};
+function elegir(e){
+  var li = e.target.closest(".r");
+  if(!li || !li.dataset.m) return;
+  selMarca.value = li.dataset.m; selMarca.onchange();
+  selModelo.value = li.dataset.i; selModelo.onchange();
+  coinc.innerHTML = ""; buscar.value = "";
+}
+coinc.onclick = elegir;
+coinc.onkeydown = function(e){ if(e.key === "Enter") elegir(e); };
+function contar(){
+  var n = document.querySelectorAll("#lista input:checked").length;
+  $("copiar").textContent = n ? "Copiar lista marcada (" + n + ")" : "Copiar lista marcada";
+}
+$("lista").onchange = contar;
+$("buscarAcc").oninput = function(){
+  var q = norm($("buscarAcc").value).split(/\s+/).filter(Boolean), vis = 0;
+  document.querySelectorAll("#lista li").forEach(function(li){
+    var h = norm(li.dataset.k), ok = q.every(function(w){ return h.indexOf(w) >= 0; });
+    li.hidden = !ok; if(ok) vis++;
+  });
+  $("sinAcc").hidden = vis > 0;
+};
+$("copiar").onclick = function(){
+  var t = CATALOGO[selMarca.value][+selModelo.value], marcados = [];
+  if(!document.querySelector("#lista input:checked")){ $("copiar").textContent = "Marca al menos un accesorio"; setTimeout(contar, 1500); return; }
+  document.querySelectorAll("#lista input:checked").forEach(function(i){ marcados.push("- " + i.dataset.t); });
+  var txt = "Accesorios para " + t.nombre + ":\n" + marcados.join("\n");
+  try{ navigator.clipboard.writeText(txt); $("copiar").textContent = "Copiada"; }
+  catch(e){ prompt("Copia el texto:", txt); }
+  setTimeout(contar, 1500);
+};
+
+/* ===== Dejar fija la imagen que toca el usuario ===== */
+$("imagenes").addEventListener("click", function(e){
+  var caja = e.target.closest(".gsc-imageResult"), img = caja && caja.querySelector("img.gs-image");
+  if(!img) return;
+  e.preventDefault(); e.stopPropagation();
+  guardarFoto(img.src); verRed(); $("elegida").scrollIntoView({block:"center"});
+}, true);
+$("cambiar").onclick = function(){ guardarFoto(""); verRed(); };
+$("imgSel").onerror = function(){ $("elegida").hidden = true; if(navigator.onLine === false) $("sinNet").hidden = false; else { guardarFoto(""); verRed(); } };
+
+/* ===== WhatsApp y compartir ===== */
+function marcados(){ return [].map.call(document.querySelectorAll("#lista input:checked"), function(i){ return i.dataset.t; }); }
+function datos(){ return {m:selMarca.value, n:actual().nombre, a:actual().anio, acc:marcados(), img:fotos[clave()] || "", wa:MI_WHATSAPP || (PEDIDO && PEDIDO.wa) || ""}; }
+function resumen(d){
+  return "Modelo: " + d.n + " (" + d.a + ")" + (d.acc.length ? "\nAccesorios:\n- " + d.acc.join("\n- ") : "") + (d.img ? "\nFoto: " + d.img : "");
+}
+$("enviar").onclick = function(){
+  var d = datos();
+  if(!d.acc.length){ $("enviar").textContent = "Marca al menos un accesorio"; setTimeout(function(){ $("enviar").textContent = "Enviar pedido por WhatsApp"; }, 1500); return; }
+  window.open("https://wa.me/" + d.wa.replace(/\D/g, "") + "?text=" + encodeURIComponent("Hola, necesito:\n" + resumen(d)), "_blank");
+};
+$("compartir").onclick = function(){
+  var d = datos();
+  if(/^https?:/.test(location.protocol)){
+    var url = location.href.split("#")[0] + "#p=" + encodeURIComponent(JSON.stringify(d));
+    window.open("https://wa.me/?text=" + encodeURIComponent("Elige lo que necesitas y envíamelo: " + url), "_blank");
+    return;
+  }
+  var json = JSON.stringify(d).replace(/</g, "\\u003c");
+  var html = ORIGINAL.replace(/var PEDIDO = .*;/, function(){ return "var PEDIDO = " + json + ";"; });
+  var nombre = "accesorios-" + d.n.replace(/[^\w]+/g, "-") + ".html";
+  function bajar(){
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([html], {type:"text/html"})); a.download = nombre;
+    document.body.appendChild(a); a.click(); a.remove();
+    alert("Se descargó " + nombre + ". Adjúntalo en WhatsApp como documento.");
+  }
+  var f;
+  try{ f = new File([html], nombre, {type:"text/html"}); }catch(e){ return bajar(); }
+  if(navigator.canShare && navigator.canShare({files:[f]})) navigator.share({files:[f]}).catch(function(e){ if(e.name !== "AbortError") bajar(); });
+  else bajar();
+};
+function cargarPedido(){
+  var d = PEDIDO;
+  if(location.hash.indexOf("#p=") === 0) try{ d = JSON.parse(decodeURIComponent(location.hash.slice(3))); }catch(e){}
+  if(!d || !CATALOGO[d.m]) return;
+  var i = CATALOGO[d.m].findIndex(function(t){ return t.nombre === d.n && t.anio === d.a; });
+  if(i < 0) return;
+  PEDIDO = d; selMarca.value = d.m; selMarca.onchange(); selModelo.value = i;
+  if(/^https:\/\//.test(d.img)) fotos[d.m + "|" + d.n + "|" + d.a] = d.img;
+  selModelo.onchange();
+  document.querySelectorAll("#lista input").forEach(function(c){ c.checked = d.acc.indexOf(c.dataset.t) >= 0; });
+  contar();
+}
+cargarPedido();
+</script></body></html>
