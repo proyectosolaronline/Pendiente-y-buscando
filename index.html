@@ -106,9 +106,7 @@ header{position:relative;z-index:1}
 <div id="dock">
 <div class="leyenda"><span>Para enviar tu pedido, primero selecciona tu accesorio.</span></div>
 <div class="fila"><button id="enviar" hidden>Enviar pendiente</button><button id="verQR" type="button" hidden>Código QR</button></div>
-</div>
-</svg><a id="verDirectorio" href="https://proyectosolaronline.github.io/cenotes-artesanias-gastronomia-y-arqueologia-maya-yucatan/" target="_blank" rel="noopener" aria-label="Club emprendedores mayas"><span class="rueda"><span>club emprendedores mayas</span></span></a></div></header>
-   <div id="datosCliente" class="capa" hidden><form class="tarjeta" id="formPedido" novalidate role="dialog" aria-modal="true" aria-label="Tus datos">
+</div> <div id="datosCliente" class="capa" hidden><form class="tarjeta" id="formPedido" novalidate role="dialog" aria-modal="true" aria-label="Tus datos">
 <b>Para entregar tu pedido</b>
 <label for="nombreCli">Tu nombre</label><input id="nombreCli" type="text" autocomplete="name">
 <label for="telPedido">Tu teléfono (10 dígitos, opcional)</label><input id="telPedido" type="tel" inputmode="numeric" autocomplete="tel">
@@ -2966,10 +2964,7 @@ $("noModelo").onclick = function(){
   var txt = "Hola, no encuentro mi modelo en el selector.\nMi celular es: " + escrito + "\nNecesito: ";
   window.open("https://wa.me/" + num.replace(/\D/g, "") + "?text=" + encodeURIComponent(txt), "_blank", "noopener");
 };
-/* El botón del directorio siempre queda justo encima de la barra de abajo */
-function acomodarDir(){ $("verDirectorio").style.bottom = ($("dock").offsetHeight + 12) + "px"; }
-acomodarDir(); window.addEventListener("resize", acomodarDir);
-if(window.ResizeObserver) new ResizeObserver(acomodarDir).observe($("dock"));
+
 /* Escape cierra las ventanas (la bienvenida no, para que no se salte sin decidir) */
 document.addEventListener("keydown", function(e){
   if(e.key !== "Escape") return;
